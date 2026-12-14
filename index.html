@@ -247,12 +247,25 @@ function comboBestFor(r) {
 }
 function bottleRow(r){return `<div class="bottle-row">${(r.bottles||[]).map(n=>{const b=bottle(n);return `<button type="button" class="mini-bottle combo-bottle" data-profile="${n}" aria-label="View ${esc(b.display)} profile"><span class="mini-img"><img src="${esc(bottleImage(b))}" alt="" loading="lazy"></span><span>${esc(b.short)}</span></button>`}).join('')}</div>`}
 function sprayQuantity(seg){const m=seg.match(/(^|\s)(¼|½|1\/2|\d+(?:\.\d+)?)\s+(?=[A-Za-z])/);if(!m)return null;if(m[2]==='¼')return .25;if(m[2]==='½'||m[2]==='1/2')return .5;return parseFloat(m[2])}
-function parseSprayMap(r){const raw=String(r.spray_map||'').trim();if(!raw)return {steps:[],total:null,raw};const clean=raw.replace(/\s+/g,' ');const roleChunks=clean.split(/;\s*/);let steps=[];for(const chunk0 of roleChunks){let chunk=chunk0.replace(/^[A-Z][A-Z\s\/]+\s+—\s+/,'').trim();for(const part0 of chunk.split(/\s*\|\s*/)){const part=part0.trim();if(!part)continue;let found=null;for(const b of [...DB.wardrobe].sort((a,b)=>b.short.length-a.short.length)){const names=[b.short,b.display].sort((a,b)=>b.length-a.length);for(const name of names){if(part.toLowerCase().startsWith(name.toLowerCase())){found={b,name};break}}if(found)break}if(!found){steps.push({b:null,text:part,qty:sprayQuantity(part)});continue}const rem=part.slice(found.name.length).trim();const plus=rem.split(/\s+\+\s+/);for(const p of plus){const qty=sprayQuantity(p);let loc=p.replace(/^(¼|½|1\/2|\d+(?:\.\d+)?)\s+/,'').trim();loc=loc.replace(/\bskin\b/gi,'on skin').replace(/\bfabric\b/gi,'on fabric').replace(/\bleft neck\b/gi,'left side of neck').replace(/\bright neck\b/gi,'right side of neck').replace(/\bupper-back\b/gi,'upper back').replace(/\brear-shoulder\b/gi,'rear shoulder').replace(/\bchest\b/gi,'chest');steps.push({b:found.b,text:loc,qty})}}
+const sprayAliases = {
+  21: ['Armani Code Parfum'],
+  27: ['Gentleman Society Extrême']
+};
+const sprayNames = DB.wardrobe.flatMap(b =>
+  [b.short, b.display, ...(sprayAliases[b.n] || [])].map(name => ({b, name: name.toLowerCase()}))
+).sort((left, right) => right.name.length - left.name.length);
+
+function matchSprayBottle(part) {
+  const text = part.toLowerCase();
+  return sprayNames.find(({name}) => text === name || text.startsWith(name + ' '));
+}
+
+function parseSprayMap(r){const raw=String(r.spray_map||'').trim();if(!raw)return {steps:[],total:null,raw};const clean=raw.replace(/\s+/g,' ');const roleChunks=clean.split(/;\s*/);let steps=[];for(const chunk0 of roleChunks){let chunk=chunk0.replace(/^[A-Z][A-Z\s\/]+\s+—\s+/,'').trim();for(const part0 of chunk.split(/\s*\|\s*/)){const part=part0.trim();if(!part)continue;const found=matchSprayBottle(part);if(!found){steps.push({b:null,text:part,qty:sprayQuantity(part)});continue}const rem=part.slice(found.name.length).trim();const plus=rem.split(/\s+\+\s+/);for(const p of plus){const qty=sprayQuantity(p);let loc=p.replace(/^(¼|½|1\/2|\d+(?:\.\d+)?)\s+/,'').trim();loc=loc.replace(/\bskin\b/gi,'on skin').replace(/\bfabric\b/gi,'on fabric').replace(/\bleft neck\b/gi,'left side of neck').replace(/\bright neck\b/gi,'right side of neck').replace(/\bupper-back\b/gi,'upper back').replace(/\brear-shoulder\b/gi,'rear shoulder').replace(/\bchest\b/gi,'chest');steps.push({b:found.b,text:loc,qty})}}
  }
  const nums=steps.map(s=>s.qty).filter(x=>x!=null);const total=nums.length===steps.length?nums.reduce((a,b)=>a+b,0):null;return {steps,total,raw}}
 function qtyLabel(q){if(q===.25)return '¼ spray';if(q===.5)return '½ spray';return `${q} spray${q===1?'':'s'}`}
 function activeSeasonDose(r){const d=String(r.season_dose||'');if(!d||d==='None'||S.season==='all')return null;if(S.season==='summer'&&/summer/i.test(d))return d;if(S.season==='winter'&&/(severe cold|winter)/i.test(d))return d;return null}
-function adjustedStepsForSeason(r,p){const d=activeSeasonDose(r);if(!d)return null;const m=d.match(/BODY\s+(\d+(?:\.\d+)?)\s*→\s*(\d+(?:\.\d+)?)\s+chest/i);if(!m)return {steps:null,note:d};const from=parseFloat(m[1]),to=parseFloat(m[2]);const bodyChunk=String(r.spray_map||'').split(/;\s*/)[0];let bodyBottle=null;for(const b of [...DB.wardrobe].sort((a,b)=>b.short.length-a.short.length)){if(bodyChunk.toLowerCase().includes(b.short.toLowerCase())||bodyChunk.toLowerCase().includes(b.display.toLowerCase())){bodyBottle=b;break}}
+function adjustedStepsForSeason(r,p){const d=activeSeasonDose(r);if(!d)return null;const m=d.match(/BODY\s+(\d+(?:\.\d+)?)\s*→\s*(\d+(?:\.\d+)?)\s+chest/i);if(!m)return {steps:null,note:d};const from=parseFloat(m[1]),to=parseFloat(m[2]);const bodyChunk=String(r.spray_map||'').split(/;\s*/)[0];const bodyBottle=matchSprayBottle(bodyChunk.replace(/^[A-Z][A-Z\s\/]+\s+—\s+/,'').trim())?.b;
  const omitFabric=/omit the fabric application/i.test(d);const steps=p.steps.map(x=>({...x}));let changed=false;for(const st of steps){if(bodyBottle&&st.b&&st.b.n===bodyBottle.n&&/chest/i.test(st.text)&&st.qty===from){st.qty=to;changed=true}if(omitFabric&&bodyBottle&&st.b&&st.b.n===bodyBottle.n&&/fabric/i.test(st.text)){st.omit=true;changed=true}}
  return {steps:changed?steps.filter(x=>!x.omit):null,note:d}}
 function stepsHtml(steps){return steps.map((s,i)=>`<div class="spray-step"><div class="spray-num">${i+1}</div><div><strong>${s.b?esc(s.b.short):'Application'} · ${s.qty!=null?qtyLabel(s.qty):'as mapped'}</strong><span>${esc(s.text)}</span></div></div>`).join('')}
