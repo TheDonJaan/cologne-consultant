@@ -797,7 +797,11 @@ function openBottleProfile(number, trigger) {
     trigger.focus();
   };
   const onKey = event => { if (event.key === 'Escape') close();
-    if (event.key === 'Tab') { event.preventDefault(); $('#closeBottleProfile').focus(); } };
+    if (event.key === 'Tab') { const keys=panel.querySelectorAll('button,summary');
+      const first=keys[0],last=keys[keys.length-1];
+      if(event.target===(event.shiftKey?first:last)){
+        event.preventDefault();(event.shiftKey?last:first).focus();
+      } } };
   back.onclick = event => { if (event.target === back) close(); };
   $('#closeBottleProfile').onclick = close;
   document.addEventListener('keydown', onKey);
@@ -806,73 +810,86 @@ function openBottleProfile(number, trigger) {
   $('#closeBottleProfile').focus();
 }
 
-// Bottle charts use the published accord order as a relative display weight.
-const accordAxes = [
-  ['Fresh', ['Citrus','Fresh','Aquatic','Ozonic','Marine','Salty','Mineral']],
-  ['Green', ['Green','Aromatic','Mossy','Patchouli','Earthy']],
-  ['Floral', ['Floral','White Floral','Rose','Lavender','Iris','Tuberose']],
-  ['Fruit', ['Fruity','Coconut']],
-  ['Sweet', ['Sweet','Vanilla','Caramel','Coffee']],
-  ['Amber', ['Amber','Balsamic','Musky','Powdery']],
-  ['Woods', ['Woody','Oud','Metallic']],
-  ['Spice', ['Warm Spicy','Fresh Spicy','Soft Spicy','Cinnamon']]
+// Visual estimates only. No dependency on ratings, quality scores or selection weights.
+const webAxes = [
+ ['Citrus','Citrus',/\b(citrus|bergamot|grapefruit|lemon|lime|citron|orange|mandarin|neroli)\b/i],
+ ['Marine','Aquatic / Mineral',/\b(marine|aquatic|mineral|metallic|ozonic|saline|salt|salty|brine|sea|stone|oceanic)\b/i],
+ ['Green','Green / Aromatic',/\b(green|fresh|aromatic|herbs?|herbal|tea|oolong|mossy|moss|grass|leaf|leafy|tomato|juniper|mint)\b/i],
+ ['Fruit','Fruity',/\b(fruits?|fruity|pear|apple|pineapple|coconut|berries|berry|currant|peach|mango|plum|fig|dates)\b/i],
+ ['Floral','Floral',/\b(florals?|flower|rose|rosy|jasmine|iris|orris|violet|lavender|tuberose|geranium|blossom|ylang)\b/i],
+ ['Sweet','Sweet / Gourmand',/\b(sweet|sweetness|vanilla|caramel|coffee|toffee|praline|gourmand|tonka|syrup|chocolate|cocoa)\b/i],
+ ['Spice','Warm / Spicy',/\b(spice|spices|spiced|spicy|pepper|peppery|peppercorn|cardamom|cinnamon|nutmeg|saffron|clove|ginger|anise)\b/i],
+ ['Amber','Amber / Resin',/\b(amber|ambergris|amberwood|ambery|ambroxan|resin|resinous|incense|balsamic|balsam|labdanum|benzoin|myrrh)\b/i],
+ ['Woods','Woody / Earthy',/\b(wood|woods|woody|oud|cedar|cedarwood|sandalwood|guaiac|timber|earth|earthy|patchouli|vetiver)\b/i],
+ ['Musk','Musk / Clean',/\b(musk|musky|musks|powder|powdery|clean|cashmeran|sylkolide|soap|soapy)\b/i]
 ];
-const bottleAccordValues = bottleProfiles.map(profile => accordAxes.map(([, names]) => {
-  const rank = profile.accords.findIndex(accord => names.includes(accord));
-  return rank < 0 ? 0 : (5 - rank) / 5;
+const webNames=['Overall','Opening','Heart','Drydown'];
+const webColors=['#84bfff','#81dbb6','#eb9bc4','#bca7ff'];
+const webRanks=bottleProfiles.map(b=>webAxes.map(([, ,re])=>{
+ const i=b.accords.findIndex(x=>re.test(x.replace(/^Fresh Spicy$/i,'Spicy')));
+ return i<0?0:10-2*i;
 }));
-// Match the written scent phases, not the bottle ingredients or spray counts.
-const comboScentAxes = [
-  ['Fresh', /\b(citrus|bergamot|lemon|grapefruit|citron|orange|mandarin|neroli|aquatic|marine|mineral|ozonic|fresh(?:ness)?)\b/i],
-  ['Green', /\b(green|herbal|aromatic|mossy|oakmoss|moss|vetiver|patchouli|earthy|leafy|leaf|grass|tomato)\b/i],
-  ['Floral', /\b(florals?|rose|rosy|jasmine|iris|orris|violet|lavender|tuberose|geranium|blossom|ylang)\b/i],
-  ['Fruit', /\b(fruit(?:y|s)?|pineapple|pear|apple|fig|berries|berry|currant|coconut|peach|plum|dates)\b/i],
-  ['Sweet', /\b(sweet(?:ness)?|vanilla|caramel|toffee|praline|gourmand|tonka|syrup|chocolate|cocoa)\b/i],
-  ['Amber', /\b(amber(?:ed|gris|y|wood)?|ambroxan|resin(?:ous)?|balsamic|labdanum|benzoin|myrrh)\b/i],
-  ['Woods', /\b(wood(?:s|y|land)?|oud|cedar(?:wood)?|sandalwood|guaiac|timber)\b/i],
-  ['Spice', /\b(spic(?:e|es|y|ed)|pepper(?:y|corn)?|cardamom|cinnamon|nutmeg|saffron|clove|ginger|anise)\b/i],
-  ['Tea', /\b(tea|oolong|matcha)\b/i],
-  ['Musk', /\b(musk(?:y|s)?|cashmeran|sylkolide)\b/i]
-];
-function comboScentValues(formula) {
-  const phases = [formula.opening, formula.heart, formula.drydown]
-    .filter(phase => typeof phase === 'string' && phase.trim() && !/^(none|n\/a|—)$/i.test(phase.trim()));
-  const counts = comboScentAxes.map(([, pattern]) => phases.filter(phase => pattern.test(phase)).length);
-  return {counts, phaseCount: phases.length};
+function webModel(numbers,r,phase){
+ const map=r&&parseSprayMap(r);
+ const steps=r?(adjustedStepsForSeason(r,map)?.steps||map.steps):[];
+ const doses=numbers.map(n=>steps.filter(s=>s.b?.n===n).reduce((sum,s)=>sum+s.qty,0));
+ const equal=!!r&&(steps.some(s=>s.qty==null)||doses.some(q=>!(q>0)));
+ const parts=numbers.map((n,j)=>{
+  const b=bottleProfiles[n-1],rank=webRanks[n-1];
+  const notes=b.notes.length===3 ? b.notes[phase-1]||[] : [];
+  const values=rank.map((v,i)=>phase&&notes.length ? .55*v+(webAxes[i][2].test(notes.join(' '))?4.5:0):v);
+  return {n,values,weight:r&&!equal?Math.sqrt(doses[j]):1,name:DB.wardrobe.find(b=>b.n===n).short};
+ });
+ const sum=parts.reduce((s,b)=>s+b.weight,0);
+ const texts=r?[r.opening,r.heart,r.drydown]:[];
+ const evidence=(phase?[texts[phase-1]]:texts).filter(t=>t&&!/^(none|n\/a|—)$/i.test(t));
+ const values=webAxes.map(([, ,re],i)=>{
+  const mix=parts.reduce((s,b)=>s+b.values[i]*b.weight,0)/sum;
+  return evidence.length ? .65*mix+3.5*evidence.filter(t=>re.test(t)).length/evidence.length:mix;
+ });
+ return {values,parts,equal,evidence};
 }
-function accordSpiderMap(numbers, formula) {
-  const profile = formula ? null : bottleAccordValues[numbers[0]-1];
-  if (!formula && !profile) return '';
-  const axes = formula ? comboScentAxes : accordAxes;
-  const {counts, phaseCount} = formula ? comboScentValues(formula) : {counts:[],phaseCount:0};
-  const values = formula ? counts.map(count => phaseCount ? count / phaseCount : 0) : profile;
-  const point = (i, radius) => {
-    const angle = i * 2 * Math.PI / axes.length - Math.PI / 2;
-    return [140 + Math.cos(angle) * radius, 87 + Math.sin(angle) * radius];
-  };
-  const polygon = radii => radii.map((radius, i) => point(i, radius).map(n => n.toFixed(1)).join(',')).join(' ');
-  const levels = formula && phaseCount ? Array.from({length:phaseCount},(_,i)=>60*(i+1)/phaseCount) : [15,30,45,60];
-  const grid = levels.map(radius => `<polygon points="${polygon(axes.map(() => radius))}"/>`).join('');
-  const spokes = axes.map((_, i) => {
-    const [x,y] = point(i,60);
-    return `<path d="M140 87L${x.toFixed(1)} ${y.toFixed(1)}"/>`;
-  }).join('');
-  const labels = axes.map(([name], i) => {
-    const [x,y] = point(i,75);
-    const anchor = x < 139 ? 'end' : x > 141 ? 'start' : 'middle';
-    return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle">${name}</text>`;
-  }).join('');
-  const description = values.map((v,i) => formula
-    ? `${axes[i][0]} in ${counts[i]} of ${phaseCount} phases`
-    : `${axes[i][0]} ${Math.round(v*100)}`).join(', ');
-  const dots = values.map((v,i) => {
-    if (!v) return '';
-    const [x,y] = point(i,v*60);
-    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.4" fill="#e6bb69"/>`;
-  }).join('');
-  return `<figure class="accord-spider"><figcaption>${formula?'Combo':'Bottle'} spider map</figcaption>
-    <svg viewBox="0 0 280 175" role="img" aria-label="${description}">
-      <g class="spider-grid">${grid}${spokes}</g>
-      <polygon class="spider-shape" points="${polygon(values.map(v=>v*60))}"/>${dots}${labels}
-    </svg><small>${formula?'Distance shows how many phases mention each scent family: opening, heart, and drydown.':'Based on the bottle’s ranked accords.'}</small></figure>`;
+let webSerial=0;
+function accordSpiderMap(numbers,r){
+ if(!numbers.length)return '';
+ const key=r?'f'+r.id:'b'+numbers[0];
+ return '<div class="scentweb" data-web="'+esc(key)+'">'+webDraw(numbers,r,0,-1,[],false)+'</div>';
 }
+function webDraw(numbers,r,phase,axis,compare,expanded){
+ const {values,parts,equal,evidence}=webModel(numbers,r,phase);
+ const id='webFill'+(++webSerial);
+ const xy=(i,v)=>[180+Math.sin(i*Math.PI/5)*v,144-Math.cos(i*Math.PI/5)*v].map(x=>x.toFixed(1));
+ const poly=vs=>vs.map((v,i)=>xy(i,v*10.5).join(',')).join(' ');
+ const buttons=webNames.map((s,i)=>'<button type="button" data-phase="'+i+'" aria-pressed="'+(i===phase)+'">'+s+'</button>').join('');
+ const grid=[2,4,6,8,10].map(v=>'<polygon points="'+poly(values.map(()=>v))+'"/>').join('');
+ const lines=values.map((_,i)=>'<path d="M180 144L'+xy(i,105).join(' ')+'"/>').join('');
+ const labels=webAxes.map(([s,name],i)=>{
+  const [x,y]=xy(i,128);
+  return '<button type="button" data-axis="'+i+'" aria-label="'+name+' '+values[i].toFixed(1)+' of 10" aria-pressed="'+(axis===i)+'" style="left:'+x/3.6+'%;top:'+y/2.88+'%">'+s+'</button>';
+ }).join('');
+ const dots=values.map((v,i)=>{const [x,y]=xy(i,v*10.5);return v?'<circle cx="'+x+'" cy="'+y+'" r="'+(i===axis?4:2.5)+'" fill="#f5d591"/>':''}).join('');
+ const overlays=parts.map((b,j)=>compare.includes(j)?'<polygon points="'+poly(b.values)+'" fill="none" stroke="'+webColors[j]+'" stroke-width="1.8" stroke-dasharray="'+(4+j*2)+' 3"/>':'').join('');
+ let info='Tap a family to see its sources.';
+ if(axis>=0){
+  const [,name,re]=webAxes[axis],sources=parts.filter(b=>b.values[axis]>0).map(b=>esc(b.name));
+  const terms=evidence.map(t=>t.match(re)?.[0]).filter(Boolean);
+  info='<b>'+name+' · '+values[axis].toFixed(1)+'/10</b><br>'+[sources.join(' · '),terms.length?'Formula mentions '+[...new Set(terms)].map(esc).join(', '):''].filter(Boolean).join('<br>');
+  if(!terms.length&&!sources.length)info+='No matching description';
+ }
+ const controls=parts.map((b,j)=>'<button type="button" data-layer="'+j+'" aria-pressed="'+compare.includes(j)+'" style="--layer:'+webColors[j]+'">'+esc(b.name)+'</button>').join('');
+ return (r||bottleProfiles[numbers[0]-1].notes.length===3?'<div class="webtabs">'+buttons+'</div>':'')+'<div class="webplot"><svg aria-hidden="true" viewBox="0 0 360 288"><defs><radialGradient id="'+id+'"><stop stop-color="#e3af55" stop-opacity=".09"/><stop offset="1" stop-color="#ebbf74" stop-opacity=".42"/></radialGradient></defs><g fill="none" stroke="#41484e" stroke-width=".8">'+grid+lines+'</g><polygon points="'+poly(values)+'" stroke="#efc777" stroke-linejoin="round" stroke-width="2" fill="url(#'+id+')"/>'+overlays+dots+'</svg>'+labels+'</div><small>Estimated scent profile · 0–10</small><div aria-live="polite">'+info+'</div><details '+(expanded?'open':'')+'><summary>'+(r?'Compare bottles &amp; method':'How this works')+'</summary>'+(r?'<div class="weblayers">'+controls+'</div>Gold shows the combination. Select bottles for dashed overlays. '+(equal?'Incomplete dose information. Bottles have equal weight. ':'Bottle weights use the square root of spray quantities to moderate large doses. ')+(evidence.length?'Ranked bottle profiles contribute 65% and the share of selected phases mentioning each family contributes 35%. ':'No phase text available. Showing bottle estimates only. ')+'<p>'+esc(r.role_map||'')+'</p><p>'+esc(r.spray_map)+'</p>':'')+'The strongest matching accord sets each family’s rank. Phase views use 55% of that rank and 45% from matching notes. Placement, roles and potency have no numerical multipliers. This estimate does not affect recommendations.</details>';
+}
+document.addEventListener('click',event=>{
+ const button=event.target.closest('.scentweb button');
+ if(!button)return;
+ const root=button.closest('.scentweb'),key=root.dataset.web;
+ const r=key[0]==='f'?currentRecords.find(x=>x.id===key.slice(1)):null;
+ if(!r&&key[0]==='f')return;
+ const selected=k=>root.querySelector('[data-'+k+'][aria-pressed=true]')?.dataset[k];
+ const phase=Number(button.dataset.phase??selected('phase')??0);
+ const axis=Number(button.dataset.axis??selected('axis')??-1);
+ const layers=[...root.querySelectorAll('[data-layer]')].filter(b=>(b===button)!==(b.getAttribute('aria-pressed')==='true')).map(b=>+b.dataset.layer);
+ const k=Object.keys(button.dataset)[0];
+ root.innerHTML=webDraw(r?r.bottles:[Number(key.slice(1))],r,phase,axis,layers,root.querySelector('details').open);
+ root.querySelector('[data-'+k+'="'+button.dataset[k]+'"]').focus({preventScroll:true});
+});
