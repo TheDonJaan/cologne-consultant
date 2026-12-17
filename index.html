@@ -92,7 +92,7 @@ button,input,select{font:inherit}button{cursor:pointer}img{display:block;max-wid
 .weblayers button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--layer)}
 @media(prefers-reduced-motion:no-preference){.webplot svg{animation:webIn .22s ease-out}@keyframes webIn{from{opacity:.45}to{opacity:1}}}
 #homeView .papi-home{--art:clamp(130px,21svh,214px);padding-top:var(--art);background:#000 url("./papi.png") center top / auto var(--art) no-repeat;border-radius:16px;margin-top:6px}
-#homeView #homeRandom{background:#ebcb89;color:#0b0e10;font-size:16px;min-height:49px;margin:0;border-radius:15px}
+#homeView .papi-home #homeRandom{background:#ebcb89;color:#0b0e10;font-size:16px;min-height:49px;margin:0;border-radius:15px}
 #randomResult .combo-result-overview .bottle-row{display:flex;justify-content:center;align-items:flex-start;gap:6px;flex-wrap:nowrap}
 #randomResult .combo-result-overview .mini-bottle{flex:1;max-width:110px;font-size:12px}
 #randomResult .combo-result-overview .mini-img{width:100%;height:auto;aspect-ratio:1}
@@ -151,7 +151,7 @@ button,input,select{font:inherit}button{cursor:pointer}img{display:block;max-wid
 #homeView{max-width:640px;margin:auto}
 #homeView .papi-home{--art:clamp(146px,23svh,215px);position:relative;background:radial-gradient(ellipse at 50% 42%,#35291688,transparent 69%);margin:0 0 20px}
 #homeView .papi-home:before{content:"";position:absolute;inset:0 0 auto;height:var(--art);background:url(papi.png) center/contain no-repeat;mix-blend-mode:screen;opacity:.94;pointer-events:none}
-#homeView #homeRandom{background:linear-gradient(105deg,#c7a266,#ffe2a3 50%,#d3ae6e);font-size:18px;letter-spacing:.3px;color:#211704;box-shadow:0 6px 22px #0006}
+#homeView .papi-home #homeRandom{background:linear-gradient(105deg,#c7a266,#ffe2a3 50%,#d3ae6e);font-size:18px;letter-spacing:.3px;color:#211704;box-shadow:0 6px 22px #0006}
 #homeView>details{padding:0 15px;background:#14181b;border-color:#272b2e}
 #homeView>details:nth-of-type(1),#homeView>details:nth-of-type(4){border-radius:18px 18px 0 0}
 #homeView>details:nth-of-type(3),#homeView>details:last-child{border-radius:0 0 18px 18px;border:0}
@@ -184,6 +184,34 @@ button,input,select{font:inherit}button{cursor:pointer}img{display:block;max-wid
 #randomResult .webtabs button{min-height:38px}
 #randomResult .formula-card{display:block}
 #randomResult .card-actions{bottom:calc(72px + env(safe-area-inset-bottom));box-shadow:0 -7px 14px #101417}
+#concept{text-align:center;color:#f4eee1}
+#concept button{font:500 14px system-ui;background:none;border:0;color:inherit}
+#concept .draw{background:linear-gradient(110deg,#d4ad6d,#ffe5ae,#deb774);font-weight:700;font-size:17px;color:#201706;border-radius:17px;width:100%;height:57px}
+#concept .orb{padding:0;background:#0b0d0f;width:clamp(146px,30svh,252px);height:clamp(146px,30svh,252px);margin:38px auto 33px;border-radius:50%;border:1px solid #aa875780;box-shadow:0 0 75px #deb27017,inset 0 0 38px #bf8b4520;display:grid;place-items:center;position:relative}
+.orb:before,.orb:after{content:'';position:absolute;inset:-11px;border:1px solid #dabb7438;border-radius:50%}.orb:after{inset:-16px;background:repeating-conic-gradient(#dec18888 0deg .45deg,transparent .45deg 6deg);mask:radial-gradient(transparent 67%,black 68%);border:none}
+.orb img{width:76%;mix-blend-mode:screen}
+#concept .opts{display:flex;justify-content:space-between;gap:6px;margin:19px 0 35px}
+#concept .opts button{font-size:12px;flex:1;background:#171b1e;border-radius:16px;padding:15px 0;color:#eee}
+#concept svg{display:block;margin:0 auto 10px;width:21px;height:21px;stroke:#e6c182}
+#concept .links{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:20px -6px}
+#concept .links button{font-size:12px;color:#c7c6c3;padding:6px 0}
+#concept .links svg{stroke:#acaeaf}
+#concept .line{font:italic 17px Georgia;color:#b9aa93;display:flex;align-items:center;gap:16px}
+.line:before,.line:after{content:'';height:1px;background:#323131;flex:1}
+
+body:has(#homeView.active) .brandmark{display:none}
+body:has(#homeView.active) .brandcopy b{font:clamp(16px,5vw,20px) Georgia}
+body:has(#homeView.active) .topbar button{background:transparent;border:none}
+#concept{padding:0 4px 100px}
+#concept .opts button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #d7b475;color:#ebcb89}
+#concept .opts small{display:block;color:#e7c383;margin-top:4px}
+#concept .orb:active{transform:scale(.98)}
+#homeView dialog{margin:auto auto 0;width:min(100%,620px);max-height:78dvh;border:1px solid #39352e;border-radius:22px 22px 0 0;background:#101417;color:white;padding:0 16px calc(25px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+#homeView dialog::backdrop{background:#000a}
+#homeView dialog header{position:sticky;top:0;background:#101417;display:flex;align-items:center;justify-content:space-between;z-index:2;padding:12px 0;font:20px Georgia}
+#homeView dialog header button{min-height:44px}
+#homeView dialog .section-head h2{display:none}
+@media(max-height:740px){#concept .orb{margin:22px auto 24px}#concept .opts{margin:12px 0 16px}#concept .links{margin:8px 0}#concept .opts button{padding:9px 0}}
 </style>
 </head><body>
 <div class="app">
@@ -195,15 +223,10 @@ button,input,select{font:inherit}button{cursor:pointer}img{display:block;max-wid
 <button class="btn" onclick="$('#exportHistory').click()">Export History</button> <button class="btn" onclick="this.closest('dialog').close();$('#importHistory').click()">Import History</button>
 <p><label><input type="checkbox" id="remind32"> Monthly backup reminder</label></p></dialog>
 <main id="homeView" class="view active">
-  <section class="papi-home"><button class="btn primary wide" id="homeRandom">Surprise Me</button></section>
-<details><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7h16v14H4zM8 3v6m8-6v6M4 12h16"/></svg>Occasion<span id="occasion32"></span></summary><section class="section"><div class="section-head"><div><h2>What's happening?</h2><p>Optional. This narrows the deck to the situation.</p></div><button class="linkbtn" id="clearOccasion">Clear</button></div><div id="homeOccasions" class="choice-row"></div></section></details>
-<details><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6v-4M4 12H1m22 0h-3m-8 6v4M5 5l2 2m10 10 2 2M5 19l2-2M19 5l-2 2M12 7a5 5 0 1 0 .1 0"/></svg>Season &amp; weather<span id="season32"></span></summary>  <section class="section"><div class="section-head"><div><h2>Season</h2><p>Optional seasonal envelope.</p></div></div><div id="homeSeasons" class="season-strip"></div></section><div id="weather32" class="chip-strip"></div></details>
-<details><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5l14 14M12 2a10 10 0 1 0 .1 0"/></svg>Not Today<span id="not32"></span></summary><button class="linkbtn" id="clear32">Clear all</button><div class="bottle-mini-grid" id="exclude32"></div></details>
-<details><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/></svg>Quick Decision &amp; Quick Map</summary>  <section class="section"><div class="section-head"><div><h2>Quick Decision Map</h2><p>Compact manual retrieval lanes.</p></div></div><div id="laneGrid" class="lane-grid"></div></section></details>
-<details><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved combinations</summary><div id="saved32"></div></details>
-<details><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18M3 12h12M3 18h8"/></svg>Current matches</summary>  <section class="section"><div class="section-head"><div><h2>Current matches</h2><p id="homeMatchSub"></p></div><button class="linkbtn" data-goto="discover">See all</button></div><div id="homePicks" class="cards"></div></section></details>
-<details><summary><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6v4H9zM7 9h10l2 3v9H5v-9zM9 15h6"/></svg>Pick a bottle</summary>  <section class="section"><div class="section-head"><div><h2>Pick a bottle</h2><p>Use this when you specifically want something from the wardrobe.</p></div><button class="linkbtn" data-goto="discover">Advanced</button></div><div id="homeBottlePicker" class="bottle-mini-grid"></div></section></details>
-</main>
+  <section id="concept">
+<button id="dial" class="orb" aria-label="Spin for a fragrance"><img src="./papi.png" alt=""></button>
+<button id="homeRandom" class="draw">✦　Surprise Me</button>
+<div class="opts"><button data-panel="0" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7h16v14H4zM8 3v6m8-6v6M4 12h16"/></svg>Occasion<small></small></button><button data-panel="1" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 6v-4M4 12H1m22 0h-3m-8 6v4M5 5l2 2m10 10 2 2M5 19l2-2M19 5l-2 2M12 7a5 5 0 1 0 .1 0"/></svg>Weather<small></small></button><button data-panel="2" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 5l14 14M12 2a10 10 0 1 0 .1 0"/></svg>Not Today<small></small></button></div><div class="line">Explore</div><div class="links"><button data-panel="3" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l2 8 8 2-8 2-2 8-2-8-8-2 8-2Z"/></svg>Quick Map<small></small></button><button data-panel="4" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved<small></small></button><button data-panel="5" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18M3 12h12M3 18h8"/></svg>Matches<small></small></button><button data-panel="6" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6v4H9zM7 9h10l2 3v9H5v-9zM9 15h6"/></svg>Bottles<small></small></button></div></section><dialog id="panel0" aria-labelledby="label0"><header><div id="label0">Occasion<span id="occasion32"></span></div><button class="linkbtn" data-done>Done</button></header><section class="section"><div class="section-head"><div><h2>What's happening?</h2><p>Optional. This narrows the deck to the situation.</p></div><button class="linkbtn" id="clearOccasion">Clear</button></div><div id="homeOccasions" class="choice-row"></div></section></dialog><dialog id="panel1" aria-labelledby="label1"><header><div id="label1">Season &amp; weather<span id="season32"></span></div><button class="linkbtn" data-done>Done</button></header>  <section class="section"><div class="section-head"><div><h2>Season</h2><p>Optional seasonal envelope.</p></div></div><div id="homeSeasons" class="season-strip"></div></section><div id="weather32" class="chip-strip"></div></dialog><dialog id="panel2" aria-labelledby="label2"><header><div id="label2">Not Today<span id="not32"></span></div><button class="linkbtn" data-done>Done</button></header><button class="linkbtn" id="clear32">Clear all</button><div class="bottle-mini-grid" id="exclude32"></div></dialog><dialog id="panel3" aria-labelledby="label3"><header><div id="label3">Quick Decision &amp; Quick Map</div><button class="linkbtn" data-done>Done</button></header>  <section class="section"><div class="section-head"><div><h2>Quick Decision Map</h2><p>Compact manual retrieval lanes.</p></div></div><div id="laneGrid" class="lane-grid"></div></section></dialog><dialog id="panel4" aria-labelledby="label4"><header><div id="label4">Saved combinations</div><button class="linkbtn" data-done>Done</button></header><div id="saved32"></div></dialog><dialog id="panel5" aria-labelledby="label5"><header><div id="label5">Current matches</div><button class="linkbtn" data-done>Done</button></header>  <section class="section"><div class="section-head"><div><h2>Current matches</h2><p id="homeMatchSub"></p></div><button class="linkbtn" data-goto="discover">See all</button></div><div id="homePicks" class="cards"></div></section></dialog><dialog id="panel6" aria-labelledby="label6"><header><div id="label6">Pick a bottle</div><button class="linkbtn" data-done>Done</button></header>  <section class="section"><div class="section-head"><div><h2>Pick a bottle</h2><p>Use this when you specifically want something from the wardrobe.</p></div><button class="linkbtn" data-goto="discover">Advanced</button></div><div id="homeBottlePicker" class="bottle-mini-grid"></div></section></dialog></main>
 
 <main id="discoverView" class="view">
   <section class="hero" style="padding-top:8px"><div class="eyebrow">Discover</div><h1 style="font-size:34px">Explore the formula universe.</h1></section>
@@ -463,10 +486,21 @@ function saved32(){
  $('#saved32').innerHTML=entries||'Save a combination from a result or its details.';
  $('#savedHistory32').innerHTML=entries?'<details class="fold"><summary>Saved</summary>'+entries+'</details>':'';
 }
+$('#dial').onclick=()=>$('#homeRandom').click();
+document.querySelectorAll('[data-panel]').forEach(btn=>btn.onclick=()=>{
+ const panel=$('#panel'+btn.dataset.panel);panel.showModal();panel.scrollTop=0;
+});
+$('#homeView').addEventListener('click',event=>{
+ const dialog=event.target.closest('dialog');
+ if(dialog&&(event.target===dialog||event.target.closest('[data-done],[data-goto],[data-open],[data-profile],[data-again],[data-lane],#homeBottlePicker [data-bottle]')))dialog.close();
+},true);
 function home32(){
  $('#occasion32').textContent=OCCASIONS.find(o=>o.key===S.occasion)?.title||'Anything';
  $('#season32').textContent=[seasonLabel[S.season],...S.weather].join(' · ');
  $('#not32').textContent=S.notToday.length?S.notToday.length+' excluded':'Choose bottles';
+ [S.occasion?$('#occasion32').textContent:'',S.weather.length||S.season!=='all'?$('#season32').textContent:'',S.notToday.length?$('#not32').textContent:''].forEach((label,i)=>{
+ const btn=$('[data-panel="'+i+'"]');btn.setAttribute('aria-pressed',String(!!label));btn.querySelector('small').textContent=label;
+ });
  miniBottleGrid($('#exclude32'),'not');saved32()
 }
 $('#weather32').innerHTML=['hot','humid','cold'].map(x=>`<button class="chip good" data-weather="${x}">${x}</button>`).join('');
